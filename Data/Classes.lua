@@ -104,9 +104,12 @@ ns.CasterData = {
 			SHADOW_PROT = { key = "SHADOW_PROT", tags = { "shadow", "sp" }, name = "Shadow Protection", alt = { "Prayer of Shadow Protection" }, defaultClasses = {},
 			                icon = "Interface\\Icons\\Spell_Shadow_AntiShadow" },
 			INNER_FIRE  = { key = "INNER_FIRE", selfOnly = true, name = "Inner Fire", icon = "Interface\\Icons\\Spell_Holy_InnerFire" },
+			-- Troll only (Forever spellbook, checked 2026-12-10): level 20, 10 min, on the caster. Other races never learn it, so it is skipped.
+			SHADOWGUARD = { key = "SHADOWGUARD", selfOnly = true, name = "Shadowguard", icon = "Interface\\Icons\\Spell_Nature_LightningShield" },
 		},
 		selfCategories = {
 			{ key = "FIRE", title = "Inner Fire", default = "INNER_FIRE", choices = { "INNER_FIRE" } },
+			{ key = "SHADOWGUARD", title = "Shadowguard (Troll)", default = "SHADOWGUARD", choices = { "SHADOWGUARD" } },
 		},
 	},
 }

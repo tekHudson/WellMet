@@ -13,7 +13,7 @@ Thorns) and **Priest** (Power Word: Fortitude, Divine Spirit and optionally Shad
 group versions count as already having them).
 
 It also keeps **your own buffs** up with the same key, before anyone else: a Paladin's aura (and optionally Righteous
-Fury), a Mage's armor, a Priest's Inner Fire. Pick them on the *Self* page; "best learned" uses Ice Armor over Frost Armor.
+Fury), a Mage's armor, a Priest's Inner Fire and (Troll) Shadowguard. Pick them on the *Self* page; "best learned" uses Ice Armor over Frost Armor.
 
 On a character whose class can't buff other players (Warlock, Warrior, Hunter, Shaman, Rogue) WellMet does not load at
 all: no messages, no settings, no minimap button. A single self buff is better served by binding the spell itself.

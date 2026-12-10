@@ -940,6 +940,30 @@ do
 	Ww.units.player.auras = {}
 	Ww.now = Ww.now + 100; nsw.Select.Reset()
 	check("Priest: Inner Fire set to None skips it", press(Ew).attrs.spell == "Power Word: Fortitude")
+	WMw.db.self.choice.FIRE = nil
+	check("Shadowguard is a Priest self buff, on by default, and not learned (not a Troll) is skipped",
+		P.SHADOWGUARD.selfOnly == true and P.SHADOWGUARD.name == "Shadowguard" and table.concat(seq, ",") == "INNER_FIRE,FORTITUDE,SPIRIT")
+
+	-- Troll Priest: one key does Inner Fire, Shadowguard, then Fortitude
+	local WMt, nst, Et, Wt = load({ class = "PRIEST", login = false })
+	learn(Wt, { ["Inner Fire"] = 588, ["Shadowguard"] = 18137, ["Power Word: Fortitude"] = 1243 })
+	WMt:PLAYER_LOGIN(); WMt.db.debug = true
+	Wt.groupSize = 0
+	local _, _, tOrder = nst.Select.Pick({ { unit = "player", key = "me", name = "Tek", tier = 0, class = "PRIEST", order = 0 } },
+		{ now = 100, settings = WMt.db, caster = WMt.caster, probe = nst.Probe })
+	local tSeq = {}
+	for _, e in ipairs(tOrder) do tSeq[#tSeq + 1] = e.buff.key end
+	check("Troll Priest on yourself: Inner Fire, Shadowguard, then Fortitude", table.concat(tSeq, ",") == "INNER_FIRE,SHADOWGUARD,FORTITUDE")
+	Wt.units.player.auras = { ["Inner Fire"] = true }
+	Wt.now = Wt.now + 100; nst.Select.Reset()
+	check("...with Inner Fire on, the press casts Shadowguard", press(Et).attrs.spell == "Shadowguard")
+	Wt.units.player.auras = { ["Inner Fire"] = true, ["Shadowguard"] = true }
+	Wt.now = Wt.now + 100; nst.Select.Reset()
+	check("...then Power Word: Fortitude", press(Et).attrs.spell == "Power Word: Fortitude")
+	WMt.db.self.choice.SHADOWGUARD = "NONE"
+	Wt.units.player.auras = { ["Inner Fire"] = true }
+	Wt.now = Wt.now + 100; nst.Select.Reset()
+	check("Shadowguard set to None skips it", press(Et).attrs.spell == "Power Word: Fortitude")
 	nsw.StackSet(WMw.caster, P.SHADOW_PROT, "WARRIOR", true, WMw.db.party.stack)
 	check("Shadow Protection can be ticked per class, and is separate from the others (no exclusivity)",
 		nsw.StackEnabled(P.SHADOW_PROT, "WARRIOR", WMw.db.party.stack) and nsw.StackEnabled(P.FORTITUDE, "WARRIOR", WMw.db.party.stack))

@@ -11,7 +11,7 @@ Bind one key. Each press buffs **you**, then the **next person nearby who needs 
 | **Paladin** | An ordered list of blessings per class (up to three slots, set per section): Might, Wisdom or Kings. The key casts the first one you've learned that they don't already have from someone else | Aura (Devotion by default), optional Righteous Fury |
 | **Mage** | Arcane Intellect, optional Dampen or Amplify Magic (group and you only) | Armor (best Frost/Ice Armor you've learned, or Mage Armor) |
 | **Druid** | Mark of the Wild, optional Thorns | none |
-| **Priest** | Power Word: Fortitude, Divine Spirit, optional Shadow Protection | Inner Fire |
+| **Priest** | Power Word: Fortitude, Divine Spirit, optional Shadow Protection | Inner Fire, Shadowguard (Troll) |
 
 Everything in the middle column can go on **you, your group and strangers**, and each of those three has its own choices (see below). The last column is only for yourself.
 
@@ -59,7 +59,7 @@ Commands: `/wellmet` (settings), `/wellmet self`, `party`, `others`, `/wellmet m
 
 ## Test status
 
-Paladin (blessings), Mage (armor, Arcane Intellect), Druid and Priest (Power Word: Fortitude) are tested in game. **Built but not yet tried in game:** Priest's Divine Spirit, Shadow Protection and Inner Fire, Mage Dampen and Amplify Magic, Paladin auras beyond Devotion, and Righteous Fury. Bug reports are welcome: [GitHub issues](https://github.com/tekHudson/WellMet/issues).
+Paladin (blessings), Mage (armor, Arcane Intellect), Druid and Priest (Power Word: Fortitude) are tested in game. **Built but not yet tried in game:** Priest's Divine Spirit, Shadow Protection, Inner Fire and Shadowguard, Mage Dampen and Amplify Magic, Paladin auras beyond Devotion, and Righteous Fury. Bug reports are welcome: [GitHub issues](https://github.com/tekHudson/WellMet/issues).
 
 ## Credits and license
 
