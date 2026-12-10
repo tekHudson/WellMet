@@ -5,6 +5,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com) and
 [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
+
+## [1.9.0] - 2026-12-10
 ### Added
 - Priest: Shadowguard (Troll only) is a self buff, on by default, so a Troll Priest's key does Inner Fire, Shadowguard, then Power Word: Fortitude. Other races never learn it, so nothing changes for them; turn it off on the Self page or in the minimap quick menu.
 - Ask for a buff back (Group tools, off by default): after you buff a stranger (not in your group) whose level is within 5-20 levels of yours (default 10) and whose class buffs others, WellMet whispers them asking for the buff you lack from their class (Arcane Intellect from a Mage, Mark of the Wild from a Druid ...). Each person is asked once per session, never in combat or a chat lockdown. The message is yours to edit, with {name}, {spell} and {mybuff}.
