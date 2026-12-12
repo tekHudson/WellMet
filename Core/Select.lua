@@ -50,6 +50,17 @@ function Select.Succeeded(key, spell)
 	failedAt[memKey(key, spell)] = nil
 end
 
+-- Forget everything tried on one person (all spells): they died, so whatever they had is gone.
+function Select.ForgetKey(key)
+	local prefix = key .. "|"
+	for k in pairs(memory) do
+		if k:sub(1, #prefix) == prefix then memory[k] = nil end
+	end
+end
+
+-- The note on a pick made without reading buffs (battleground mode).
+Select.BLIND_NOTE = "battleground: buffs are hidden, so everyone in range is buffed once"
+
 function Select.Reset()
 	for k in pairs(memory) do memory[k] = nil end
 	for k in pairs(failedAt) do failedAt[k] = nil end
@@ -132,6 +143,8 @@ end
 function Select.Pick(cands, ctx)
 	local now, settings, probe = ctx.now, ctx.settings, ctx.probe
 	local eligible, skipped, knownMemo = {}, {}, {}
+	-- battleground mode: buffs can't be read, so "can't tell" counts as "needs it" (see ns.BlindMode)
+	local blind = probe.blind and probe.blind() and true or false
 
 	local function known(buff)
 		local v = knownMemo[buff]
@@ -157,7 +170,7 @@ function Select.Pick(cands, ctx)
 	end
 
 	-- Why this (person, buff) pair can't be cast right now, or nil (+ the distance when it can; + the share of time left
-	-- when it is a refresh of a buff that is running out).
+	-- when it is a refresh of a buff that is running out; + true when it was chosen without reading buffs).
 	local function whyNot(cand, buff, cfg, skipAura)
 		if buff.partyOnly and cand.tier == 2 then return buff.name .. " only works on party and raid members" end
 		if not known(buff) then return buff.name .. " is not learned" end
@@ -180,7 +193,10 @@ function Select.Pick(cands, ctx)
 			if share then return nil, dist, share end
 			return "already has " .. buff.name
 		end
-		if lacks == nil then return "aura info unavailable right now" end
+		if lacks == nil then
+			if blind then return nil, dist, nil, true end
+			return "aura info unavailable right now"
+		end
 		return nil, dist
 	end
 
@@ -192,16 +208,18 @@ function Select.Pick(cands, ctx)
 
 	local function add(cand, buff, cfg)
 		local forced = isForced(cand)
-		local reason, dist, share = whyNot(cand, buff, cfg, forced)
+		local reason, dist, share, guessed = whyNot(cand, buff, cfg, forced)
 		if forced and not reason then
-			eligible[#eligible + 1] = { cand = cand, buff = buff, dist = dist or math.huge, forced = true, back = backOf(cand), note = FORCED_NOTE }
+			eligible[#eligible + 1] = { cand = cand, buff = buff, dist = dist or math.huge, forced = true, back = backOf(cand), note = FORCED_NOTE,
+				blind = blind or nil }
 			return
 		end
 		if reason then
 			skipped[#skipped + 1] = { cand = cand, reason = reason, buff = buff }
 		else
 			eligible[#eligible + 1] = { cand = cand, buff = buff, dist = dist or math.huge, refresh = share, back = backOf(cand),
-				note = share and string.format("refresh: %d%% of its time left", math.floor(share * 100 + 0.5)) or nil }
+				blind = guessed or nil,
+				note = (guessed and Select.BLIND_NOTE) or (share and string.format("refresh: %d%% of its time left", math.floor(share * 100 + 0.5))) or nil }
 		end
 	end
 
@@ -228,7 +246,15 @@ function Select.Pick(cands, ctx)
 		local states = {}
 		for i, buff in ipairs(learned) do
 			states[i] = stateOf(cand, buff)
-			if states[i] == nil then return skip(buff, "aura info unavailable right now") end
+			if states[i] == nil then
+				if not blind then return skip(buff, "aura info unavailable right now") end
+				-- battleground mode: nothing can be read, so the class's first blessing, once
+				local first = learned[1]
+				local reason, dist = whyNot(cand, first, cfg, true)
+				if reason then return skip(first, reason) end
+				eligible[#eligible + 1] = { cand = cand, buff = first, dist = dist or math.huge, blind = true, note = Select.BLIND_NOTE, back = backOf(cand) }
+				return
+			end
 		end
 		local chosen, note, share
 		for i, buff in ipairs(learned) do

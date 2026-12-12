@@ -183,6 +183,8 @@ local function newEnv(W)
 		ShouldAurasBeSecret = function() return W.restricted end,
 		HasSecretRestrictions = function() return true end,
 	}
+	-- W.instance: nil in the open world, else the instance type ("pvp", "arena", "party", "raid")
+	g.IsInInstance = function() return W.instance ~= nil, W.instance or "none" end
 	g.C_UnitAuras = {
 		GetAuraDataBySpellName = function(unit, name)
 			if W.restricted then return nil end
@@ -2482,6 +2484,90 @@ do
 	-- settings page
 	check("the settings page has the beta checkbox and both buttons", E.g.WellMetAnnounceButton ~= nil and E.g.WellMetClearRequestsButton ~= nil
 		and readFile("UI/Options.lua"):find("Listen for buff requests", 1, true) ~= nil)
+end
+
+----------------------------------------------------------------------
+print("== Battleground mode (buffs hidden)")
+do
+	local WM, ns, E, W = load({ class = "DRUID", login = false })
+	W.spells["Mark of the Wild"] = 1126; W.spells["Thorns"] = 467
+	W.known[1126] = true; W.known[467] = true
+	WM:PLAYER_LOGIN()
+	local Select = ns.Select
+	Select.Reset()
+
+	local function member(key, order, opts)
+		opts = opts or {}
+		return { unit = key, key = key, name = key, tier = key == "me" and 0 or 1, class = "WARRIOR", order = order or 1, targeted = opts.targeted }
+	end
+	-- every aura read is hidden (nil); `blind` says whether this is a battleground
+	local function probe(blind, inRange)
+		return {
+			known = function() return true end,
+			inRange = function(_, unit) if inRange then return inRange[unit] end return true end,
+			lacks = function() return nil end, state = function() return nil end,
+			distance = function(cand) return cand.tier == 0 and 0 or (cand.order * 5) end,
+			blind = function() return blind end,
+		}
+	end
+	local function pick(cands, blind, inRange, now)
+		return Select.Pick(cands, { now = now or 100, settings = mkSettings(), caster = WM.caster, probe = probe(blind, inRange) })
+	end
+
+	local best, skipped = pick({ member("a") }, false)
+	check("outside a battleground hidden buffs still skip everyone",
+		best == nil and skipped[1] and skipped[1].reason:find("aura info unavailable", 1, true) ~= nil)
+
+	best = pick({ member("a") }, true)
+	check("in a battleground hidden buffs count as missing", best and best.cand.key == "a" and best.buff.key == "MARK" and best.blind == true
+		and best.note == Select.BLIND_NOTE)
+
+	best = pick({ member("far", 2), member("near", 1) }, true)
+	check("nearest first", best and best.cand.key == "near")
+
+	best, skipped = pick({ member("away", 1) }, true, { away = false })
+	check("out of cast range is still skipped (no buffing across the map)",
+		best == nil and skipped[1] and skipped[1].reason == "out of cast range")
+
+	Select.Mark("near", "Mark of the Wild", 120, 100)
+	best = pick({ member("far", 2), member("near", 1) }, true, nil, 130)
+	check("a player buffed in battleground mode is left alone for a while", best and best.cand.key == "far")
+	best = pick({ member("far", 2), member("near", 1) }, true, nil, 221)
+	check("...and buffed again once that has run out", best and best.cand.key == "near")
+
+	Select.Mark("near", "Mark of the Wild", 120, 300)
+	Select.Mark("near", "Thorns", 120, 300)
+	Select.Mark("far", "Mark of the Wild", 120, 300)
+	Select.ForgetKey("near")
+	best = pick({ member("far", 2), member("near", 1) }, true, nil, 310)
+	check("ForgetKey clears every spell for that person only", best and best.cand.key == "near"
+		and Select.IsBlocked("far", "Mark of the Wild", 310) == true and Select.IsBlocked("near", "Thorns", 310) == false)
+	Select.Reset()
+
+	-- the press: a successful battleground cast is remembered for two minutes, dying forgets you
+	check("Cast.lua remembers a battleground cast for 120 s and forgets you on PLAYER_DEAD", (function()
+		local src = readFile("Core/Cast.lua")
+		return src:find("BLIND_SECONDS    = 120", 1, true) and src:find("if p.blind then ns.Select.Mark(p.key, p.spell, BLIND_SECONDS) end", 1, true)
+			and src:find('castFrame:RegisterEvent("PLAYER_DEAD")', 1, true)
+	end)() ~= nil)
+
+	-- BlindMode itself: only in a battleground or arena while buffs are hidden
+	local g = E.g
+	local oldSecrets, oldInstance = g.C_Secrets, g.IsInInstance
+	local secret = true
+	g.C_Secrets = { ShouldAurasBeSecret = function() return secret end }
+	g.IsInInstance = function() return true, "pvp" end
+	check("BlindMode: battleground with hidden buffs", ns.BlindMode() == true)
+	g.IsInInstance = function() return true, "arena" end
+	check("BlindMode: arena with hidden buffs", ns.BlindMode() == true)
+	g.IsInInstance = function() return true, "party" end
+	check("BlindMode: not in a dungeon", ns.BlindMode() == false)
+	g.IsInInstance = function() return false, "none" end
+	check("BlindMode: not in the open world", ns.BlindMode() == false)
+	g.IsInInstance = function() return true, "pvp" end
+	secret = false
+	check("BlindMode: not when buffs can be read", ns.BlindMode() == false)
+	g.C_Secrets, g.IsInInstance = oldSecrets, oldInstance
 end
 
 print(string.format("\n%d passed, %d failed", passes, failures))

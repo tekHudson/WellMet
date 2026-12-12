@@ -5,6 +5,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com) and
 [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
+### Added
+- Battlegrounds and arenas: the game hides everyone's buffs from add-ons there, so WellMet used to skip every teammate. There, and only while buffs are hidden, the same key now buffs you first, then the nearest teammates in range and inside the radius, and leaves each player alone for 2 minutes after a buff. Dying clears your own entry, so the first press at the graveyard buffs you again; a teammate found dead is cleared too. Nothing to set.
 
 ## [1.9.0] - 2026-12-10
 ### Added

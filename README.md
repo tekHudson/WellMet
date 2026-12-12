@@ -64,6 +64,7 @@ has a button to turn them on).
 ## Limits
 
 - Out of combat only: Forever hides aura information in combat, so WellMet can't tell who needs a buff.
+- Battlegrounds and arenas hide buffs out of combat too. There WellMet buffs you, then the nearest teammates in range, and leaves each one alone for 2 minutes, so it may recast a buff someone already has from another player.
 - Strangers' distance is only known roughly (about 10 / 28 yards); group members are exact.
 
 ## Install

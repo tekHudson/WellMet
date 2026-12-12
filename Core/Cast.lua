@@ -25,6 +25,7 @@ local LOS_SECONDS      = 5     -- line of sight: people move around corners
 local RETRY_WINDOW     = 30    -- a line-of-sight / range failure gets one free retry; a second one within this long skips them
 local QUEUE_WINDOW     = 0.4   -- a press this close to the end of the cooldown goes through (the game queues it)
 local STRONGER_SECONDS = 300   -- a stronger buff from someone else is already on them
+local BLIND_SECONDS    = 120   -- battleground mode: a buffed player is left alone this long (buffs can't be read there)
 local DEBOUNCE         = 0.15
 
 ----------------------------------------------------------------------
@@ -117,7 +118,9 @@ function WM:OnPress(b, fromMacro)
 	if not best then
 		local list = names(WM.caster)
 		local msg = (list ~= "") and ("Nobody nearby needs " .. list .. ".") or "Nothing needs buffing right now."
-		if not ns.AurasReadable() then
+		if ns.BlindMode() then
+			msg = "Battleground: everyone in range was buffed in the last " .. BLIND_SECONDS / 60 .. " minutes."
+		elseif not ns.AurasReadable() then
 			msg = "Buff info is restricted right now (combat or an encounter), so WellMet can't tell who needs a buff."
 		elseif WM.db.others.enabled and ns.Discovery.NameplatesOn() == false then
 			msg = msg .. " Friendly player nameplates are OFF, so only your group can be found (turn them on in /wellmet)."
@@ -167,7 +170,8 @@ function WM:OnPress(b, fromMacro)
 	ns.addonTarget = cand.fullName and { guid = cand.guid, at = now } or ns.addonTarget
 	WM.pending = { key = cand.key, spell = buff.name, unit = cand.unit, name = cand.name, at = now,
 		guid = cand.guid, fullName = cand.fullName, class = cand.class, level = level,
-		stranger = cand.tier == 2 and not (UnitInParty(cand.unit) or UnitInRaid(cand.unit)) or false, rankLevel = rankLevel, test = test and true or nil, testLevel = test and test.level or nil }
+		stranger = cand.tier == 2 and not (UnitInParty(cand.unit) or UnitInRaid(cand.unit)) or false, rankLevel = rankLevel, test = test and true or nil, testLevel = test and test.level or nil,
+		blind = best.blind }
 	WM:Log("press: armed", buff.name, "on", cand.name, "(" .. cand.unit .. ",", "tier " .. cand.tier .. ",",
 		"dist " .. ns.SafeStr(best.dist ~= math.huge and best.dist or "?") .. ")" .. (best.note and (" - " .. best.note) or ""))
 end
@@ -253,6 +257,8 @@ local function onSucceeded(_, castGUID)
 	WM:Note("Buffed " .. ns.SafeStr(p.name) .. " with " .. p.spell .. ".")
 	WM:Log("cast ok:", p.spell, "->", p.name)
 	ns.Select.Succeeded(p.key, p.spell)
+	-- battleground mode: the new buff can't be seen on them, so remember them for longer than the usual few seconds
+	if p.blind then ns.Select.Mark(p.key, p.spell, BLIND_SECONDS) end
 	WM.pending = nil
 	if not p.test then ns.BuffAsk.Maybe(p) end
 end
@@ -321,6 +327,10 @@ castFrame:SetScript("OnEvent", function(_, event, ...)
 			if not same then ns.addonTarget = nil end
 		end
 		if pendingRecent() then WM:Log("evt PLAYER_TARGET_CHANGED exists=" .. ns.SafeStr(UnitExists("target")), "name=" .. ns.SafeStr(UnitName("target"))) end
+	elseif event == "PLAYER_DEAD" then
+		-- dying takes your buffs: after the graveyard you are buffed again (battleground mode remembers you otherwise)
+		local guid = UnitGUID("player")
+		ns.Select.ForgetKey((guid and not issecretvalue(guid)) and guid or "unit:player")
 	else
 		-- UNIT_SPELLCAST_FAILED / FAILED_QUIET / INTERRUPTED: why a cast died after it started
 		if pendingRecent() then WM:Log("evt", event, ns.SafeStr(select(2, ...)), ns.SafeStr(select(3, ...)), ns.SafeStr(select(4, ...))) end
@@ -347,4 +357,5 @@ function WM:InitCast()
 	end
 	castFrame:RegisterEvent("UI_ERROR_MESSAGE")
 	castFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
+	castFrame:RegisterEvent("PLAYER_DEAD")
 end
