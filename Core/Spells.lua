@@ -136,6 +136,16 @@ function ns.AurasReadable()
 	return not C_Secrets.ShouldAurasBeSecret()
 end
 
+-- Battleground mode: in a battleground or arena the game hides other players' buffs for the whole match, so who needs a
+-- buff can't be read. There WellMet buffs each player once instead (Select.Pick) and leaves them alone for a while
+-- afterwards (Cast.lua). Everywhere else hidden buffs still mean "can't tell", and nobody is guessed at.
+function ns.BlindMode()
+	if not C_Secrets.ShouldAurasBeSecret() then return false end
+	local inside, kind = IsInInstance()
+	if issecretvalue(inside) or issecretvalue(kind) then return false end
+	return inside and (kind == "pvp" or kind == "arena") or false
+end
+
 -- Does `unit` LACK the buff? true = lacks it, false = has it (or an alternate),
 -- nil = can't tell (auras unreadable right now).
 function ns.Lacks(unit, buff)
@@ -254,4 +264,5 @@ ns.Probe = {
 	state    = ns.AuraState,
 	remaining = ns.AuraRemaining,
 	distance = ns.Distance,
+	blind    = ns.BlindMode,
 }

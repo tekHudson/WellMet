@@ -73,7 +73,11 @@ local function describe(unit, tier, plate)
 	if not UnitExists(unit) then return nil, "does not exist" end
 	if not UnitIsPlayer(unit) then return nil, "not a player" end
 	if not UnitCanAssist("player", unit) then return nil, "can't assist" end
-	if UnitIsDeadOrGhost(unit) then return nil, "dead" end
+	if UnitIsDeadOrGhost(unit) then
+		-- dying takes their buffs: forget that they were buffed, so they get one again after the graveyard
+		if ns.Select then ns.Select.ForgetKey(safe(UnitGUID(unit)) or ("unit:" .. unit)) end
+		return nil, "dead"
+	end
 	if tier ~= 0 and WM.db.skipPvP and safe(UnitIsPVP(unit)) and not safe(UnitIsPVP("player")) then return nil, "PvP flagged (and you are not)" end
 	if tier == 1 and not UnitIsConnected(unit) then return nil, "offline" end
 	if not UnitIsVisible(unit) then return nil, "not visible" end
