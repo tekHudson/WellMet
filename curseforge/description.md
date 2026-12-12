@@ -53,6 +53,7 @@ Commands: `/wellmet` (settings), `/wellmet self`, `party`, `others`, `/wellmet m
 ## Good to know
 
 - **Out of combat only.** Forever hides other players' buff information in combat, so WellMet can't tell who needs a buff there.
+- **Battlegrounds and arenas** hide buffs out of combat too. There the key buffs you, then the nearest teammates in range, each once every 2 minutes, so it may recast a buff someone already has from another player.
 - **Quiet by default.** One line at login, nothing else. Turn on **Debug** to see why a press did nothing and to record a log you can copy.
 - Distances for strangers come in 10 and 28 yard steps, because the game doesn't give more.
 - Pressing the key on a stranger targets them first, and leaves them targeted.
