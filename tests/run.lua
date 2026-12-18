@@ -2484,5 +2484,20 @@ do
 		and readFile("UI/Options.lua"):find("Listen for buff requests", 1, true) ~= nil)
 end
 
+-- a stranger you target by hand keeps their full name (from the nameplate) for the buff-back whisper, but is still cast on by unit
+do
+	local _, ns, E, W = load()
+	addUnit(W, "nameplate1", { class = "MAGE", name = "Ann", guid = "G-ann" })
+	W.units.nameplate1.plateText = "Ann Lee"
+	W.plates = { "nameplate1" }
+	local function ann() for _, c in ipairs(ns.Discovery.Discover()) do if c.name == "Ann" then return c end end end
+	local c = ann()
+	check("a stranger on a plate is found by plate with a full name", c and c.unit == "nameplate1" and c.fullName == "Ann Lee")
+	W.units.target = W.units.nameplate1
+	c = ann()
+	check("a targeted stranger is still cast on as 'target' (no macro path)", c and c.unit == "target" and c.fullName == nil)
+	check("a targeted stranger remembers the plate's full name for the whisper", c and c.whisperName == "Ann Lee")
+end
+
 print(string.format("\n%d passed, %d failed", passes, failures))
 os.exit(failures == 0 and 0 or 1)

@@ -2,12 +2,12 @@
 
 One key buffs the next nearby player who needs it. Built for **WoW Forever** (Interface 16001).
 
-> Version 1.9.0. It only works on the WoW Forever client (Interface 16001).
+> Version 1.9.1. It only works on the WoW Forever client (Interface 16001).
 
 Stand at a campfire or run through town, press the key, and your buff goes on someone nearby who
 doesn't have it. Press again and it moves on to the next person.
 
-WellMet is for classes that buff **other players**: **Paladin** (Blessing of Might, Wisdom or Kings; each target class has an ordered list, up to three slots, and the key casts the first one you have learned that they don't already have from someone else, so Kings from another Paladin means your 2nd choice; the defaults start with Kings and then Might or Wisdom; Salvation is for you and your group only, not strangers), **Mage**
+WellMet is for classes that buff **other players**: **Paladin** (Blessing of Might, Wisdom or Kings; each target class has an ordered list, up to three slots, and the key casts the first one you have learned that they don't already have from someone else, so Kings from another Paladin means your 2nd choice; the defaults start with Kings and then Might or Wisdom), **Mage**
 (Arcane Intellect, plus optional Dampen / Amplify Magic for your group, ticked per class), **Druid** (Mark of the Wild, optionally
 Thorns) and **Priest** (Power Word: Fortitude, Divine Spirit and optionally Shadow Protection, ticked per class; the
 group versions count as already having them).
@@ -47,7 +47,7 @@ all: no messages, no settings, no minimap button. A single self buff is better s
   Mythic+ and PvP matches, so new requests only arrive outside them. *Announce to group* (button, `/wellmet announce` or
   Ctrl-click on the minimap button) tells the group how to ask. Where the game doesn't let addons send chat, the line is
   put in your chat box and you press Enter.
-- **Minimap button**: left-click settings, right-click show / hide the reminder icons, Ctrl-click announce, Shift-click the log.
+- **Minimap button**: left-click settings, right-click a quick menu (own aura, armor, Righteous Fury, Inner Fire, reminder icons), Ctrl-click announce, Shift-click the log.
 - Macro: `/click WellMetCast` buffs you and your group. **Strangers need the bound key**: the game won't run the
   targeting macro WellMet uses for them from inside another macro.
 - WellMet is quiet by default. If a press does nothing and you want to know why, turn on `/wellmet debug`: it

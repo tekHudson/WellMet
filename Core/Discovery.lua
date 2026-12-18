@@ -121,7 +121,13 @@ function Discovery.Discover(opts)
 			rejected[#rejected + 1] = { unit = unit, reason = why }
 			return
 		end
-		if byKey[cand.key] then return end            -- already counted at a better tier
+		local have = byKey[cand.key]
+		if have then
+			-- your target is also on a nameplate: keep the target (it is cast on by unit), but remember the full name from the plate
+			-- so a buff-back whisper can address them
+			if cand.fullName and not have.fullName then have.whisperName = cand.fullName end
+			return
+		end                                           -- already counted at a better tier
 		byKey[cand.key] = cand
 		local rec = seen[cand.key]
 		if not rec then serial = serial + 1; rec = { order = serial }; seen[cand.key] = rec end

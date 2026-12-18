@@ -39,7 +39,7 @@ The extras live on two settings pages under WellMet: **Priority** and **Group to
 - **Don't buff PvP-flagged players, unless I'm flagged** (General settings, on by default): while you are not PvP flagged, anyone in your group or nearby who is flagged is skipped, because buffing them would flag you too. Once you are flagged yourself, they are buffed as usual. You are never skipped, and the reminder icons follow the same rule.
 - **Low-level targets**: a player too low level for your highest rank of a buff gets a lower rank, the way the spellbook does it. Nothing to set. If the game still refuses, the next press tries one rank further down.
 - **Buff requests**: players say `!bom`, `!fort`, `!ai` ... (or `!none`, `!default`) in party or raid chat, or whisper you, and the key buffs them with that instead of their class default. It is remembered until they change it or you clear it. On by default (untick it in the settings to stop listening). The game hides chat during encounters, Mythic+ and PvP matches, so new requests only arrive outside them. *Announce to group* (button, `/wellmet announce` or Ctrl-click on the minimap button) tells the group how to ask; where the game won't let addons send chat, the line is put in your chat box for you to send.
-- **Minimap button**: left-click settings, right-click show / hide the reminder icons, Ctrl-click announce, Shift-click log.
+- **Minimap button**: left-click settings, right-click a quick menu (own aura, armor, Righteous Fury, Inner Fire, reminder icons), Ctrl-click announce, Shift-click log.
 - The settings pages scroll.
 
 ## Setting it up

@@ -210,15 +210,9 @@ end
 
 -- A hidden canvas panel with a title and a subtitle. Panels start hidden (a shown frame at login once
 -- locked the keyboard); the settings screen shows them. `panel.refreshers` re-read the saved values on show.
--- A percent slider in steps (10%, 20% ...). Uses the stock slider template; if the client has none, a dropdown with the
--- same steps stands in so the page still builds. `.refresh()` re-reads `get()`.
+-- A percent slider in steps (10%, 20% ...), from the stock slider template. `.refresh()` re-reads `get()`.
 local function makeSlider(parent, name, x, y, minValue, maxValue, step, get, set)
-	local ok, s = pcall(CreateFrame, "Slider", name, parent, "OptionsSliderTemplate")
-	if not ok or not s then
-		local options = {}
-		for v = minValue, maxValue, step do options[#options + 1] = { v, v .. "%" } end
-		return makeDropdown(parent, name, 90, x, y, options, get, set)
-	end
+	local s = CreateFrame("Slider", name, parent, "OptionsSliderTemplate")
 	s:SetPoint("TOPLEFT", x + 6, y - 14)
 	s:SetWidth(260)
 	s:SetMinMaxValues(minValue, maxValue)

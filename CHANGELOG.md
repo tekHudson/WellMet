@@ -6,6 +6,11 @@ This project follows [Keep a Changelog](https://keepachangelog.com) and
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-18
+### Fixed
+- Ask for a buff back now also works on a stranger you targeted yourself (it was skipped because their full name was not known).
+- The README and CurseForge text no longer mention Salvation, and they describe the minimap right-click quick menu.
+
 ## [1.9.0] - 2026-12-10
 ### Added
 - Priest: Shadowguard (Troll only) is a self buff, on by default, so a Troll Priest's key does Inner Fire, Shadowguard, then Power Word: Fortitude. Other races never learn it, so nothing changes for them; turn it off on the Self page or in the minimap quick menu.
